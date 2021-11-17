@@ -1,0 +1,11 @@
+{
+  "name": "$npm_package_name",
+  "version": "$npm_package_version",
+  "linkuriousVersion": "2.10.15",
+  "pluginApiVersion": "1.0.0",
+  "publicRoute": "public",
+  "singlePageAppIndex": "index.html",
+  "backendFiles": [
+    "backend/routes.js"
+  ]
+}
