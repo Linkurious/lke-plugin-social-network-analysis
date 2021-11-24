@@ -29,7 +29,7 @@
     "copy-assets:jquery": "cp node_modules/jquery/dist/jquery.min.js dist/public/assets/js/libs/jquery.min.js",
     "copy-assets:bootstrap": "cp node_modules/bootstrap/dist/js/bootstrap.bundle.min.js dist/public/assets/js/libs/bootstrap.bundle.min.js && cp node_modules/bootstrap/dist/css/bootstrap.min.css dist/public/assets/css/libs/bootstrap.min.css",
     "copy-assets": "npm-run-all -s mkdist -p copy-assets:*",
-    "lint": "eslint src/**/*.ts --fix",
+    "lint": "eslint --fix --ext .ts src",
     "build:manifest": "mkdir -p dist && cat src/manifest-template.json | envsubst > dist/manifest.json",
     "build:public": "tsc -b src/public && cd dist/public_tmp && browserify *.js --debug -o ../public/index.js",
     "postbuild:public": "npm run copy-assets",
