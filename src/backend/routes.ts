@@ -1,4 +1,5 @@
 import { PluginConfig, PluginRouteOptions } from "../@types/plugin";
+import asyncHandler from "express-async-handler";
 import { parseLinkuriousAPI } from "./shared";
 import express from "express";
 
@@ -15,6 +16,7 @@ export = function configureRoutes(options: PluginRouteOptions<PluginConfig>): vo
             await parseLinkuriousAPI(
                 restClient.auth.getCurrentUser(),
                 body => {
+                    console.log(body.email);
                     if (!body.groups.find(g => g.name === "admin"))
                         throw new Error("Unauthorized");
                 }
@@ -31,14 +33,18 @@ export = function configureRoutes(options: PluginRouteOptions<PluginConfig>): vo
         }
     });
 
-    options.router.get("/get-config", (_req, res) => {
+    options.router.get("/get-config", asyncHandler(async (req, res) => {
         try {
             // send response
+            const user = await options.getRestClient(req).auth.getCurrentUser();
+            if (user.isSuccess())
+                console.log(user.body.email);
+
             res.json(options.configuration);
         } catch (e) {
             // handle errors
             res.status(500).json({ "error": JSON.stringify(e) });
         }
-    });
+    }));
 
 };
