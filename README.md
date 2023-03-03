@@ -3,6 +3,8 @@
 
 Template of [Linkurious Enterprise plugin](https://doc.linkurious.com/admin-manual/latest/plugins/), containing basic structure and scripts.
 
+![Home Page](doc-assets/home-page.png)
+
 <!-- auto generated with https://marketplace.visualstudio.com/items?itemName=yzhang.markdown-all-in-one -->
 <!-- omit in toc -->
 ## Table of contents
