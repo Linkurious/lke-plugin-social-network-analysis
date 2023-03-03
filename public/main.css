@@ -1,0 +1,84 @@
+body {
+  background: #eee;
+}
+
+.none {
+  display: none !important;
+}
+
+#spinner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  transition: opacity 0.5s;
+  visibility: hidden;
+  opacity: 0;
+}
+
+#spinner img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%);
+}
+
+#spinner.show {
+  visibility: visible;
+  opacity: 1;
+}
+
+.popupContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  transition: opacity 0.5s;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.popupContainer.show {
+  visibility: visible;
+  opacity: 1;
+}
+
+.popupContainer.hider {
+  background: rgb(180, 180, 180);
+  transition: none;
+}
+
+
+.popupContainer .popup {
+  margin: auto;
+  margin-top: 200px;
+  width: 600px;
+  background-color: #ecf0f1;
+  padding: 10px;
+  border-radius: 10px;
+  color: black;
+}
+
+.popupContainer .popup .close {
+  float: right;
+  transition: color 200ms;
+  font-size: 30px;
+  font-weight: bold;
+  text-decoration: none;
+  color: rgb(120, 120, 120);
+}
+
+.popupContainer .popup .close:hover {
+  color: black;
+  cursor: pointer;
+}
+
+.popupContainer .popup .messageDisplay {
+  padding-left: 20px;
+}

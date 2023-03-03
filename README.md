@@ -1,9 +1,18 @@
 <!-- omit in toc -->
 # LKE Plugin Template
 
+Template of [Linkurious Enterprise plugin](https://doc.linkurious.com/admin-manual/latest/plugins/), containing basic structure and scripts.
+
+<!-- auto generated with https://marketplace.visualstudio.com/items?itemName=yzhang.markdown-all-in-one -->
 <!-- omit in toc -->
 ## Table of contents
 - [Structure](#structure)
+- [Customized Structure](#customized-structure)
+  - [Javascript](#javascript)
+  - [Custom frameworks](#custom-frameworks)
+- [Template helpers](#template-helpers)
+  - [Backend](#backend)
+  - [Frontend](#frontend)
 - [NPM package file](#npm-package-file)
   - [General process](#general-process)
   - [Scripts](#scripts)
@@ -15,44 +24,72 @@
 The project should be completely developed in TypeScript without any pure js code to improve the code quality
 (also avoid as much as possible to use `any` or `unknown` types).
 
+If for any reason you need to work in JS, follow [this](#customized-structure).
+
 The project is structured as following:
-- `dist`: temporary folder created during the building process
-  - `backend`: transpiled js from `src/backend`
-  - `buildcache`: tsbuilinfo files of the three projects
-  - `node_modules`: local installation of production only dependencies to allow the `npm pack` command to include dependencies
-  - `public`: copy of `index.html` and `assets` folder from `src/public`
-  - `public/index.js`: browserified version of the `src/public` (through `dist/public_tmp`)
-  - `public_tmp`: transpiled js from `src/public` (not used in the final release)
-  - `PluginName-x.y.z.lke`: plugin package **name managed trough npm scripts**. It will contain: `manifest.json`, `backend`, `public`, and all the npm production dependencies
-  - `manifest.json`: the final manifest build starting from the `src/manifest-template.json`
+- `backend`: transpiled js from `src/backend` that will be shipped in the plugin package
+- `frontend`: transpiled js from `src/frontend` that will NOT be shipped in the plugin package (it's for type checking only)
+- `node_modules`: node.js modules, only `bundledDependencies` will be shipped in the plugin
+- `public`: public folder shipped in the plugin
+- `public/bundles`: browserified version of the `src/frontend` and any css imported in the code
 - `src`: main container folder for source codes
   - `backend`: folder for backend code
     - `routes.ts`: main file to handle api routes, this is the entry point of the plugin
-  - `public`: folder for frontend code and assets
-    - `assets`: folder structure automatically created after the `npm install` call
-  - `manifest-template.json`: template of manifest, use npm variables to customize it
+  - `frontend`: folder for frontend project
+    - `index.ts`: main file to handle the frontend code
+- `manifest.json`: the plugin manifest
+- `lke-plugin-<pluginname>.lke`: plugin package **name managed trough npm scripts**. It will contain: `backend`, `public`, `manifest.json`, `LICENSE` and all the npm production dependencies
 
+The proposed structure will allow to define some shared code in either `backend` or `frontend` and be reused by the other component.
+
+## Customized Structure
+
+### Javascript
+
+If you want to work in pure javascript (not recommended):
+* Delete the `src` folder
+* Delete the `tsconfig.json` file
+* Delete the contents of the `build` script in the `package.json`
+* Adjust the the `clean` script in the `package.json` and the `.gitignore` accordingly
+
+### Custom frameworks
+
+If you need to use custom frameworks for the front end:
+* Adjust the `tsconfig.json` to include only `src/backend`
+* Create a new `tsconfig.json` in the `src/frontend`
+* Adjust the scripts to output the relevant transpiled code in the `public` folder
+
+## Template helpers
+
+To easily handle answers from LKE Rest Client, it's possible to use `parseLinkuriousAPI` and automatically parse the results or errors.
+
+### Backend
+
+It is possible to easily handle async functions and errors in the express.js router by using the `respond` helper function.
+
+### Frontend
+
+It is possible to show a loading spinner for long async actinos by calling the `runLongTask` function who will take care of starting and stopping the spinner.
+It is possible to call multiple nested functions, the system will hide the spinner when all the calls are terminated.
+
+It is possible to to show info or errors popup by calling `showPopup`. It will return a Promise that can be ignored or used to execute code after the popup is closed (manually by the user or automatically by a new popup).
 
 ## NPM package file
 
 ### General process
 
-1. Install as `production` dependencies only the one used in the `backend` part of the project (also include them in the `bundledDependencies` to be packaged)
-1. Install as `dev` dependencies all the front end libraries
-   - Create a dedicated script `deploy-lib:PKG-NAME` to copy the relevant files of the package into `public/js/libs` and `public/css/libs`
-1. Install as `dev` dependencies all the extra tool (e.g. TypeScript, eslint, etc.)
+1. Install as `production` dependencies everything needed for the plugin
+2. Install as `dev` dependencies all the extra tool (e.g. TypeScript, eslint, etc.)
+3. Set the `bundledDependencies` with the names of the backend dependencies to be included
 
 ### Scripts
 
-- `clean`: delete everything created by the build / deploy process
-- `lint`: run the lint on all source files
-- `copy-assets:xxx`: copy all the relevant assests (html, js, css, etc.) for the library `xxx` (to be manually created as needed); `copy-assets:main` is copying the root of the project
-   - `copy-assets`: run all the `copy-assets:xxx` scripts
-- `build:xxx`: run the build for section `xxx`
-   - `build`: run the lint and all the `build:xxx` scripts
-- `deploy`: create the package and move the file into an LKE installation folder
+- `clean`: deletes everything created by the build / deploy process
+- `lint`: runs the lint on all source files (need to be run before any commit)
+- `build`: builds the project and creates the plugin package
+- `deploy`: copies the file into an LKE installation folder (based on the `.npmrc` configs) and deploy it
    - `postdeploy`: uses LKE APIs to restart the plugins
-- `build-deploy`: execute all steps to deploy the latest version (the only command to run in most of the use cases)
+- `build-deploy`: execute all steps to deploy the latest changes (the only command to run in most of the use cases)
 
 ### VS Code Configuration
 To debug the plugin, create the following settings
@@ -71,7 +108,7 @@ To debug the plugin, create the following settings
                "port": 9229,
                "restart": true,
                "localRoot": "${workspaceFolder}",
-               "remoteRoot": "data/.pluginCache/lke-plugin-template",
+               "remoteRoot": "data/.pluginCache/plugin-template",
                "skipFiles": [
                    "<node_internals>/**"
                ]
@@ -80,8 +117,8 @@ To debug the plugin, create the following settings
                "type": "chrome",
                "request": "launch",
                "name": "Debug Plugin frontend",
-               "url": "http://localhost:3000/plugins/lke-plugin-template",
-               "webRoot": "${workspaceFolder}"
+               "url": "http://localhost:3000/plugins/plugin-template",
+               "webRoot": "${workspaceFolder}/public"
            }
        ]
    }

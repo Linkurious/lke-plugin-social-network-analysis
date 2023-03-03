@@ -1,7 +1,6 @@
 {
-  "name": "$npm_package_name",
-  "version": "$npm_package_version",
-  "linkuriousVersion": "3.0.7",
+  "name": "plugin-template",
+  "version": "0.1.0",
   "pluginApiVersion": "1.0.0",
   "publicRoute": "public",
   "singlePageAppIndex": "index.html",
