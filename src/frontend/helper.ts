@@ -2,19 +2,65 @@ export function delay(ms: number) {
   return new Promise((res) => setTimeout(res, ms));
 }
 
+export interface IWaitingMessage<T> {
+  data: T;
+  readonly nestLevel: number;
+  update(message: string): void;
+}
+
+class WaitingMessage<T> implements IWaitingMessage<T> {
+  public data: T;
+  readonly nestLevel: number;
+  private destroyed: boolean;
+  private readonly message: HTMLDivElement;
+
+  constructor(container: HTMLDivElement, nestLevel: number, init: T) {
+    this.nestLevel = nestLevel;
+    this.destroyed = false;
+    this.data = init;
+
+    const messageContainer = container.querySelector('.messageDisplay') as HTMLDivElement;
+    this.message = document.createElement('p');
+    this.message.classList.add('none');
+    messageContainer.appendChild(this.message);
+  }
+
+  update(message: string) {
+    if (this.destroyed) {
+      throw new Error('Task already completed');
+    }
+
+    if (message === '' || message === null || message === undefined) {
+      this.message.classList.add('none');
+    } else {
+      this.message.textContent = message;
+      this.message.classList.remove('none');
+    }
+  }
+
+  destroy() {
+    this.message.remove();
+    this.destroyed = true;
+  }
+}
+
 let nestedWaitings = 0;
 
-function startWaiting(hideApp: boolean) {
+function startWaiting<T>(hideApp: boolean, init: T): WaitingMessage<T> {
   nestedWaitings++;
+
   const spinner = document.getElementById('spinner') as HTMLDivElement;
   if (hideApp) {
     spinner.classList.add('hider');
   }
   spinner.classList.add('show');
+
+  return new WaitingMessage(spinner, nestedWaitings, init);
 }
 
-function stopWaiting() {
+function stopWaiting<T>(updater: WaitingMessage<T>) {
   nestedWaitings--;
+  updater.destroy();
   if (nestedWaitings === 0) {
     const spinner = document.getElementById('spinner') as HTMLDivElement;
     spinner.classList.remove('hider');
@@ -22,9 +68,15 @@ function stopWaiting() {
   }
 }
 
-export async function runLongTask(cb: () => unknown | Promise<unknown>, hideApp = false) {
-  startWaiting(hideApp);
-  return Promise.resolve(typeof cb === 'function' ? cb() : cb).finally(() => stopWaiting());
+export async function runLongTask<T>(
+  init: T,
+  cb: (updater: IWaitingMessage<T>) => unknown | Promise<unknown>,
+  hideApp = false
+) {
+  const updater = startWaiting(hideApp, init);
+  return Promise.resolve(typeof cb === 'function' ? cb(updater) : cb).finally(() =>
+    stopWaiting(updater)
+  );
 }
 
 interface PopinPromiseResolvers {

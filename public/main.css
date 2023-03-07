@@ -19,11 +19,30 @@ body {
   opacity: 0;
 }
 
-.spinner img {
+.spinner .spinnerContent {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+}
+
+.spinner .spinnerContent img {
+  position: relative;
+  left: 50%;
+  transform: translate(-50%);
+}
+
+.spinner .spinnerContent .messageDisplay {
+  color: white;
+  margin: 20px;
+}
+
+.spinner.hider .spinnerContent .messageDisplay {
+  color: black;
+}
+
+.spinner .spinnerContent .messageDisplay p {
+  text-align: center;
 }
 
 .popin {
