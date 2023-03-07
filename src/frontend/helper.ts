@@ -1,37 +1,47 @@
-let nestedWaitings = 0;
-
-export function startWaiting() {
-  nestedWaitings++;
-  document.getElementById('spinner')?.classList.add('show');
+export function delay(ms: number) {
+  return new Promise((res) => setTimeout(res, ms));
 }
 
-export function stopWaiting() {
+let nestedWaitings = 0;
+
+function startWaiting(hideApp: boolean) {
+  nestedWaitings++;
+  const spinner = document.getElementById('spinner') as HTMLDivElement;
+  if (hideApp) {
+    spinner.classList.add('hider');
+  }
+  spinner.classList.add('show');
+}
+
+function stopWaiting() {
   nestedWaitings--;
   if (nestedWaitings === 0) {
-    document.getElementById('spinner')?.classList.remove('show');
+    const spinner = document.getElementById('spinner') as HTMLDivElement;
+    spinner.classList.remove('hider');
+    spinner.classList.remove('show');
   }
 }
 
-export async function runLongTask(cb: () => unknown | Promise<unknown>) {
-  startWaiting();
-  return Promise.resolve(cb()).finally(() => stopWaiting());
+export async function runLongTask(cb: () => unknown | Promise<unknown>, hideApp = false) {
+  startWaiting(hideApp);
+  return Promise.resolve(typeof cb === 'function' ? cb() : cb).finally(() => stopWaiting());
 }
 
-interface PopupPromiseResolvers {
+interface PopinPromiseResolvers {
   resolve: (closedByUser: boolean) => void;
   reject: (reason?: never) => void;
 }
-let popupResolvers: PopupPromiseResolvers | undefined = undefined;
-export async function showPopup(style: 'info' | 'error', message: string, blockApp = false) {
+let popinResolvers: PopinPromiseResolvers | undefined = undefined;
+export async function showPopin(style: 'info' | 'error', message: string, hideApp = false) {
   return new Promise((resolve, reject) => {
-    if (popupResolvers) {
-      popupResolvers.resolve(false);
+    if (popinResolvers) {
+      popinResolvers.resolve(false);
     }
-    popupResolvers = {resolve: resolve, reject: reject};
-    const popup = document.getElementById('popup') as HTMLDivElement;
-    const close = popup.querySelector('.close') as HTMLAnchorElement;
-    const titleElement = popup.querySelector('.popupTitle') as HTMLHeadingElement;
-    const messageElement = popup.querySelector('.popupMessage') as HTMLParagraphElement;
+    popinResolvers = {resolve: resolve, reject: reject};
+    const popin = document.getElementById('popin') as HTMLDivElement;
+    const close = popin.querySelector('.close') as HTMLAnchorElement;
+    const titleElement = popin.querySelector('.popinTitle') as HTMLHeadingElement;
+    const messageElement = popin.querySelector('.popinMessage') as HTMLParagraphElement;
 
     titleElement.textContent = style === 'info' ? 'Information' : 'Error';
     messageElement.replaceChildren();
@@ -41,28 +51,28 @@ export async function showPopup(style: 'info' | 'error', message: string, blockA
       messageElement.appendChild(p);
     }
 
-    if (blockApp) {
+    if (hideApp) {
       close.classList.add('none');
-      popup.classList.add('hider');
+      popin.classList.add('hider');
     } else {
       close.classList.remove('none');
-      popup.classList.remove('hider');
+      popin.classList.remove('hider');
     }
 
-    popup.classList.add('show');
+    popin.classList.add('show');
   });
 }
 
-export function closePopup(this: HTMLDivElement) {
-  this.closest('.popupContainer')?.classList.remove('show');
-  if (popupResolvers) {
-    popupResolvers.resolve(true);
-    popupResolvers = undefined;
+function closePopin(this: HTMLDivElement) {
+  this.closest('.popin')?.classList.remove('show');
+  if (popinResolvers) {
+    popinResolvers.resolve(true);
+    popinResolvers = undefined;
   }
 }
 
 window.addEventListener('load', () => {
   document
-    .querySelectorAll('.popup .close')
-    .forEach((p) => (<HTMLAnchorElement>p).addEventListener('click', closePopup));
+    .querySelectorAll('.popin .close')
+    .forEach((p) => (<HTMLAnchorElement>p).addEventListener('click', closePopin));
 });

@@ -12,30 +12,27 @@ import {RestClient} from '@linkurious/rest-client';
 
 import * as helper from './helper';
 
-function init(urlParams: URLSearchParams) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+async function init(urlParams: URLSearchParams) {
   // Demo on how to use the rest client in the frontend
   const restClient = new RestClient({baseUrl: '../..'});
 
-  void helper
-    .runLongTask(() => {
-      void restClient.auth.getCurrentUser().then((data) => {
-        if (data.isSuccess()) {
-          console.log(
-            `Logged as ${data.body.username} (${data.body.email}), user #${data.body.id}`
-          );
-        } else {
-          console.log(`Error ${data.body.key}: ${data.body.message}`);
-        }
-      });
-    })
-    .then(() => {
-      void helper.showPopup(
-        'info',
-        `URL Params: ${urlParams.toString()}\nparam1: ${
-          urlParams.get('param1') || 'n/a'
-        }\nparam2: ${urlParams.get('param2') || 'n/a'}`
-      );
-    });
+  // Simulate a long init task to see the spinner
+  await helper.delay(2000);
+  await restClient.auth.getCurrentUser().then((data) => {
+    if (data.isSuccess()) {
+      console.log(`Logged as ${data.body.username} (${data.body.email}), user #${data.body.id}`);
+    } else {
+      console.log(`Error ${data.body.key}: ${data.body.message}`);
+    }
+  });
+
+  void helper.showPopin(
+    'info',
+    `URL Params: ${urlParams.toString()}\nparam1: ${urlParams.get('param1') || 'n/a'}\nparam2: ${
+      urlParams.get('param2') || 'n/a'
+    }`
+  );
 }
 
 declare global {
@@ -47,13 +44,14 @@ declare global {
 window.addEventListener('load', () => {
   const urlParams = new URLSearchParams(location.search);
   window.helper = helper;
-  void helper.runLongTask(() => {
-    fetch(`api/authorize`)
+  void helper.runLongTask(async () => {
+    await fetch(`api/authorize`)
       .then(async (response) => {
         if (response.status === 204) {
           await Promise.resolve(init(urlParams));
         } else {
-          void helper.showPopup(
+          // Not awaiting let the spinner stop after the popin is displayed
+          void helper.showPopin(
             'error',
             "You don't have access to this plugin. Please contact your administrator.",
             true
@@ -61,11 +59,12 @@ window.addEventListener('load', () => {
         }
       })
       .catch((error) => {
-        void helper.showPopup(
+        // Not awaiting let the spinner stop after the popin is displayed
+        void helper.showPopin(
           'error',
           error instanceof Error ? error.message : JSON.stringify(error),
           true
         );
       });
-  });
+  }, true);
 });
