@@ -1,6 +1,6 @@
 {
   "name": "plugin-template",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "pluginApiVersion": "1.0.0",
   "publicRoute": "public",
   "singlePageAppIndex": "index.html",

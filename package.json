@@ -1,6 +1,6 @@
 {
   "name": "@linkurious/lke-plugin-plugin-template",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Plugin Template",
   "homepage": "https://github.com/Linkurious/solutions-engineers/tree/lke-plugin-template#readme",
   "bugs": {
@@ -22,7 +22,7 @@
     "lint": "eslint --fix --ext .ts .",
     "lint:ci-deactivated": "eslint -f checkstyle -o reports/checkstyle.xml .",
     "tsc": "tsc -b",
-    "frontend": "esbuild src/frontend/index.ts --bundle --outfile=public/bundles/index.js --target=es6 --platform=browser --sourcemap",
+    "frontend": "esbuild $(esbuild-config)",
     "build": "npm run tsc && npm run frontend",
     "postbuild": "npm pack && mv $(npm run --silent npm-package-name) $(npm run --silent artifact-name)",
     "deploy:login": "curl -X POST $npm_config_deploy_url/api/auth/login --cookie-jar 'lke.cookie' -H 'Content-type: application/json' -d '{ \"usernameOrEmail\": \"'$npm_config_deploy_user'\", \"password\": \"'$npm_config_deploy_pass'\" }'",
@@ -60,6 +60,7 @@
     "@typescript-eslint/eslint-plugin": "5.54.0",
     "acorn": "8.8.1",
     "esbuild": "0.17.10",
+    "esbuild-config": "1.0.1",
     "eslint": "8.35.0",
     "eslint-config-prettier": "8.6.0",
     "eslint-plugin-import": "2.27.5",

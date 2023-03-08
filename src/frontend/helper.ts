@@ -1,3 +1,19 @@
+/**
+ * Merge the partameter into the windows object
+ * to make all the properties available in the browser
+ * @param obj the map to expose
+ * @returns a type safe version of the window object
+ */
+export function expose<T extends Record<string, unknown>>(obj: T): Window & T {
+  if (obj) {
+    const dynamicWindow = window as unknown as Record<string, unknown>;
+    for (const [key, value] of Object.entries(obj)) {
+      dynamicWindow[key] = value;
+    }
+  }
+  return window as unknown as Window & T;
+}
+
 export function delay(ms: number) {
   return new Promise((res) => setTimeout(res, ms));
 }
@@ -68,15 +84,35 @@ function stopWaiting<T>(updater: WaitingMessage<T>) {
   }
 }
 
+export interface RunLongTaskOptions {
+  /**
+   * Set a non transparent background to hide the application. Default false.
+   */
+  hideApp?: boolean;
+  /**
+   * Show the error in a popin and await its closure. Default true.
+   */
+  defaultErrorHandler?: boolean;
+}
+
 export async function runLongTask<T>(
   init: T,
   cb: (updater: IWaitingMessage<T>) => unknown | Promise<unknown>,
-  hideApp = false
+  options: RunLongTaskOptions = {}
 ) {
-  const updater = startWaiting(hideApp, init);
-  return Promise.resolve(typeof cb === 'function' ? cb(updater) : cb).finally(() =>
-    stopWaiting(updater)
-  );
+  const updater = startWaiting(options.hideApp ?? false, init);
+  try {
+    try {
+      return await Promise.resolve(typeof cb === 'function' ? cb(updater) : cb);
+    } catch (e) {
+      if (options.defaultErrorHandler ?? true) {
+        await showPopin('error', e instanceof Error ? e.toString() : JSON.stringify(e));
+      }
+      throw e;
+    }
+  } finally {
+    stopWaiting(updater);
+  }
 }
 
 interface PopinPromiseResolvers {
@@ -84,7 +120,7 @@ interface PopinPromiseResolvers {
   reject: (reason?: never) => void;
 }
 let popinResolvers: PopinPromiseResolvers | undefined = undefined;
-export async function showPopin(style: 'info' | 'error', message: string, hideApp = false) {
+export function showPopin(style: 'info' | 'error', message: string, hideApp = false) {
   return new Promise((resolve, reject) => {
     if (popinResolvers) {
       popinResolvers.resolve(false);
