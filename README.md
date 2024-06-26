@@ -74,7 +74,7 @@ It is possible to easily handle async functions and errors in the express.js rou
 It is possible to show a loading spinner for long async actinos by calling the `runLongTask` function who will take care of starting and stopping the spinner.
 It is possible to call multiple nested functions, the system will hide the spinner when all the calls are terminated.
 
-It is possible to to show info or errors popup by calling `showPopup`. It will return a Promise that can be ignored or used to execute code after the popup is closed (manually by the user or automatically by a new popup).
+It is possible to to show info or errors popin by calling `showPopin`. It will return a Promise that can be ignored or used to execute code after the popin is closed (manually by the user or automatically by a new popin).
 
 ## NPM package file
 

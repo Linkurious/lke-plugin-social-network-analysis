@@ -4,6 +4,7 @@ import express = require('express');
 import {PluginConfig} from '../@types/plugin';
 
 import {loggerFormatter, parseLinkuriousAPI} from './shared';
+import {PluginError, UnauthorizedPluginError} from './exceptions';
 
 /**
  * Validate the plugin configuration parameters and add eventual default values.
@@ -39,6 +40,9 @@ export = function configureRoutes(options: PluginRouteOptions<PluginConfig>): vo
   ): express.RequestHandler {
     return (req, res, next) => {
       Promise.resolve(promiseFunction(req, res, next)).catch((e) => {
+        if (e instanceof PluginError) {
+          res.status(e.getHttpResponseCode()).json({error: e.name, message: e.message});
+        }
         if (e instanceof Error) {
           res.status(500).json({error: e.name, message: e.message});
         } else {
@@ -56,7 +60,7 @@ export = function configureRoutes(options: PluginRouteOptions<PluginConfig>): vo
        */
       await parseLinkuriousAPI(restClient.auth.getCurrentUser(), (body) => {
         if (!body.groups.find((g) => g.name === 'admin')) {
-          throw new Error('Unauthorized');
+          throw new UnauthorizedPluginError(['admin']);
         }
       });
       next();
@@ -68,7 +72,7 @@ export = function configureRoutes(options: PluginRouteOptions<PluginConfig>): vo
    */
   options.router.get(
     '/authorize',
-    // It does anything because the whole logis in a middleware
+    // It does anything because the whole logic is in a middleware
     respond((req, res) => {
       res.sendStatus(204);
     })
