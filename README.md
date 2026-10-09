@@ -1,9 +1,7 @@
 <!-- omit in toc -->
-# Data Hook
+# Social Network Analysis
 
-Not official [Linkurious Enterprise plugin](https://doc.linkurious.com/admin-manual/latest/plugins/) demoing how to add some hooks on the data to perform transformation (decrypt properties in this demo).
-
-Full demo available on [drive](https://drive.google.com/drive/folders/1OAQ7DdQc9fzeJci7Af82wgcVDsxd-Hm8?usp=drive_link).
+This not official plugin allows to perform Social Network Analysis on the active visualization to identify relevant nodes or communities.
 
 ![Home Page](doc-assets/home-page.png)
 
@@ -11,23 +9,35 @@ Full demo available on [drive](https://drive.google.com/drive/folders/1OAQ7DdQc9
 <!-- omit in toc -->
 ## Table of contents
 - [How to use](#how-to-use)
+- [Custom APIs](#custom-apis)
+- [Limitations](#limitations)
 - [Licensing](#licensing)
 
 ## How to use
 
-The plugin will add some handlers to the Ogma object of the visualization.
+Social Network Analysis runs on the nodes and edges currently loaded in the active visualization, not on the entire datasource.
 
-For being able to achieve the goal, the plugin needs to be called via a custom action like the following:
-```
-{{baseURL}}plugins/data-hook/
-```
-If that's not the case, you will receive errors about the impossibility to use the plugin.
+The results of the algorithms will be stored in temporary properties (`sna:centrality` or `sna:communityId` based on the type of category of the algorithm) that can be used by standard Linkurious Enterprise features such as the [design](https://doc.linkurious.com/user-manual/latest/design/) and [node grouping](https://doc.linkurious.com/user-manual/latest/nodegrouping/).
 
-Once the plugin is opened, it will automatically transform the data for all the data already present in the visualization.
-When new data are added (e.g. via the search bar, expansion or queries), the data are automatically transformed as far as the tab with the plugin is still open.
+The clustering algorithms are:
+* `Leiden Community Detection` groups nodes into densely connected communities by assigns each node a community ID.
 
-The plugin UI has an handy interface to simulate data encryption / decryption, helpful for troubleshooting of for computing the encrypted version of a string to be used in the search bar.
+The four node centrality measures are:
+* `Node Betweenness Centrality`: highlights nodes that occur on many shortest paths between other nodes, indicating potential bridges in the graph.
+* `Node Closeness Centrality`: ranks nodes by how short their paths are to other reachable nodes; higher scores indicate nodes that are closer to the rest of the graph.
+* `Node Degree`: ranks nodes by the number of direct connections they have.
+* `Page Rank`: estimates node importance from incoming connections, giving more influence to links from highly ranked nodes.
+
+At any time it is possible to clear the results of the Social Network Analysis by using the `Clear results` action.
+
+## Custom APIs
+
+N/A
+
+## Limitations
+
+N/A
 
 ## Licensing
 
-The `Data Hook` is licensed under the Apache License, Version 2.0. See [LICENSE](/LICENSE) for the full license text.
+The `Social Network Analysis` is licensed under the Apache License, Version 2.0. See [LICENSE](/LICENSE) for the full license text.
