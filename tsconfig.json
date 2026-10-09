@@ -1,10 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
-    "moduleResolution": "node",
     "module": "CommonJS",
     "target": "ESNext",
     "outDir": ".",
+    "rootDir": "./src",
     "esModuleInterop": true,
     "lib": [
       "DOM",

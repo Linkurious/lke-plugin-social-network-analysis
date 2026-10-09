@@ -1,6 +1,6 @@
 {
-  "name": "plugin-template",
-  "version": "0.2.0",
+  "name": "social-network-analysis",
+  "version": "0.0.1",
   "pluginApiVersion": "1.0.0",
   "publicRoute": "public",
   "singlePageAppIndex": "index.html",

@@ -1,132 +1,162 @@
-/*
- * You can import a whole script if you need it to be executed in your app
- * but you are not using it directly (e.g. to import some libraries from npm)
- */
-import 'bootstrap';
-/*
- * You can also import styles sheets, they will be boundled in a css file
- */
-import 'bootstrap/dist/css/bootstrap.min.css';
+import { LkEdgeData, RestClient, type LkNodeData } from '@linkurious/rest-client';
+import type { Ogma, StyleRule } from '../@types/ogma';
 
-import {RestClient} from '@linkurious/rest-client';
-
+import { closeness } from './algo/closeness';
+import { leiden } from './algo/leiden';
+import { pagerank } from './algo/pagerangk';
 import * as helper from './helper';
-helper.expose({helper: helper});
+import { P } from './utils';
+helper.expose({ helper: helper });
 
-function nestedMessagesDemo() {
-  // Demo how to provide updates of nested tasks
-  void helper.runLongTask({counter: 0}, async (updater) => {
-    updater.update(`Message at lv.${updater.nestLevel}`);
-    const intervalLV1 = setInterval(() => {
-      updater.data.counter++;
-      updater.update(`Message at lv.${updater.nestLevel} - ${updater.data.counter}`);
-    }, 100);
-    await helper.runLongTask({counter: 0}, async (updater) => {
-      updater.update(`Message at lv.${updater.nestLevel}`);
-      const intervalLV2 = setInterval(() => {
-        updater.data.counter++;
-        updater.update(`Message at lv.${updater.nestLevel} - ${updater.data.counter}`);
-      }, 200);
-      await helper.runLongTask({counter: 0}, async (updater) => {
-        updater.update(`Message at lv.${updater.nestLevel}`);
-        await helper.delay(3000);
-      });
-      clearInterval(intervalLV2);
-      await helper.delay(2000);
-    });
-    clearInterval(intervalLV1);
-    await helper.delay(2000);
-  });
+const centralityProp = 'properties.sna:centrality';
+const communityProp = 'properties.sna:communityId';
+
+interface SocialNetworkAnalysisMetaData {
+  sna?: {
+    centralityRule: StyleRule<LkNodeData, LkEdgeData>;
+  }
 }
-helper.expose({nestedMessagesDemo: nestedMessagesDemo});
 
-function defaultErrorHandlingDemo() {
-  void helper
-    .runLongTask(null, async () => {
-      console.log('Handling a single error');
-      await helper.delay(100);
-      throw new Error('Forcing an error');
-      console.warn('Code after the error is not executed');
-    })
-    .then((...args) => console.info('[Then] Not Executed parameters:', ...args))
-    .catch((...args) => console.error('[Catch] After closing the popup -> parameters:', ...args));
-}
-helper.expose({defaultErrorHandlingDemo: defaultErrorHandlingDemo});
+type Algo =
+  "reset" |
+  "betweenness" |
+  "closeness" |
+  "degree" |
+  "pagerank" |
+  "leiden";
 
-function defaultMultipleErrorsHandlingDemo() {
-  void helper.runLongTask(null, async () => {
-    console.log('Handling a multiple errors: main');
-
-    await helper.runLongTask(null, async () => {
-      console.log('Handling a multiple errors: first subtask');
-      await helper.delay(100);
-      throw new Error('Forcing an error: first subtask');
-    });
-
-    // Code not executed as the default error handler cascade the failure
-    // Disable the defaultErrorHandler to have a custom behavior
-    await helper.runLongTask(null, async () => {
-      console.log('Handling a multiple errors: second subtask');
-      await helper.delay(100);
-      throw new Error('Forcing an error: second subtask');
-    });
-
-    throw new Error('Forcing an error: main');
-  });
-}
-helper.expose({defaultMultipleErrorsHandlingDemo: defaultMultipleErrorsHandlingDemo});
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function init(urlParams: URLSearchParams) {
-  // Demo how to use the rest client in the frontend
-  const restClient = new RestClient({baseUrl: '../..'});
+  const restClient = new RestClient({ baseUrl: '../..' });
+  const ogma = restClient.frontend.getOgma() as Ogma<LkNodeData, LkEdgeData> & SocialNetworkAnalysisMetaData;
 
-  // Run a new long task to add an additional level of message
-  await helper.runLongTask(null, async (updater) => {
-    // Simulate a long init task to see the spinner
-    updater.update('Reading user...');
-    await helper.delay(1000);
-    await restClient.auth.getCurrentUser().then((data) => {
-      if (data.isSuccess()) {
-        console.log(`Logged as ${data.body.username} (${data.body.email}), user #${data.body.id}`);
-      } else {
-        console.log(`Error ${data.body.key}: ${data.body.message}`);
+  if (!ogma) {
+    throw new Error('Ogma instance not found');
+  }
+
+  function updateNodeColors() {
+    const nodes = ogma.getNodes();
+    const values = nodes.getData(centralityProp) as number[];
+    ogma.sna?.centralityRule.update(P({
+      fullOverwrite: false,
+      nodeAttributes: {
+        color: ogma.rules.slices({
+          field: centralityProp,
+          values: [
+            '#0e379d',
+            '#1e5fbd',
+            '#3a86ff',
+            '#ffbe0b',
+            '#fb5607',
+            '#ff006e'
+          ],
+          stops: { min: Math.min(...values), max: Math.max(...values) }
+        })
       }
+    }));
+    return ogma.layouts.force({
+      edgeStrength: 0,
+      charge: 0,
+      gravity: 0,
+      elasticity: 0.02
     });
-  });
+  }
 
-  // Not awaiting let the spinner stop after the popin is displayed
-  void helper.showPopin(
-    'info',
-    `URL Params: ${urlParams.toString()}\nparam1: ${urlParams.get('param1') || 'n/a'}\nparam2: ${
-      urlParams.get('param2') || 'n/a'
-    }`
-  );
+  function getCentralityRule() {
+    if (ogma.sna && ogma.styles.getRuleList().findIndex(r => r === ogma.sna?.centralityRule) > -1) {
+      return ogma.sna.centralityRule;
+    }
+    return undefined;
+  }
+
+  async function refreshStyles() {
+    const centralityRule = getCentralityRule();
+    if (centralityRule) {
+      await centralityRule.refresh();
+    } else {
+      ogma.sna = {
+        centralityRule: ogma.styles.addRule(P({
+          nodeAttributes: {
+            radius: function (node) {
+              return node?.getData(centralityProp);
+            }
+          }
+        }))
+      };
+    }
+
+    await updateNodeColors();
+  }
+
+  const algo = urlParams.get('algo') as Algo;
+
+  const defaultSize = 5;
+  const nodes = ogma.getNodes();
+  switch (algo) {
+    case 'reset':
+      nodes.setData(centralityProp, Array(nodes.size).fill(undefined));
+      nodes.setData(communityProp, Array(nodes.size).fill(undefined));
+      ogma.sna?.centralityRule.destroy();
+      break;
+    case 'pagerank':
+      nodes.setData(
+        centralityProp,
+        pagerank({ nodes }).map(v => defaultSize + v * 500)
+      );
+      await refreshStyles();
+      break;
+    case 'closeness':
+      nodes.setData(
+        centralityProp,
+        closeness({ nodes }).map(v => v * 10)
+      );
+      await refreshStyles();
+      break;
+    case 'degree':
+      const maxDegree = Math.max(...nodes.getDegree());
+      nodes.setData(
+        centralityProp,
+        nodes.getDegree().map(d => (d / maxDegree + 1) * defaultSize)
+      );
+      await refreshStyles();
+      break;
+    case 'betweenness':
+      nodes.setData(
+        centralityProp,
+        ogma.algorithms.betweenness({ nodes }).map(v => defaultSize + v * 100)
+      );
+      await refreshStyles();
+      break;
+    case 'leiden':
+      const edges = ogma.getEdges();
+
+      console.time('Leiden detection');
+      const result = leiden(nodes, edges, {
+        resolution: 1,
+        nIterations: 5
+      });
+      console.timeEnd('Leiden detection');
+
+      nodes.forEach(node => {
+        const cid = result.communities.get(node.getId())!;
+        node.setData(communityProp, cid);
+      });
+      break;
+    default:
+      throw new Error(`Unknown algorithm: ${algo}`);
+  }
+
+  restClient.frontend.closeModal();
 }
 
 window.addEventListener('load', () => {
   const urlParams = new URLSearchParams(location.search);
+
   void helper.runLongTask(
     null,
     async (updater) => {
-      updater.update('App initialization...');
-      try {
-        const response = await fetch(`api/authorize`);
-        if (response.status === 204) {
-          await Promise.resolve(init(urlParams));
-        } else {
-          // Not awaiting let the spinner stop after the popin is displayed
-          void helper.showPopin(
-            'error',
-            "You don't have access to this plugin. Please contact your administrator.",
-            true
-          );
-        }
-      } catch (e) {
-        // Not awaiting let the spinner stop after the popin is displayed
-        void helper.showPopin('error', e instanceof Error ? e.message : JSON.stringify(e), true);
-      }
+      updater.update('Computing...');
+      await init(urlParams);
     },
-    {hideApp: true}
+    { hideApp: true, defaultErrorHandler: true }
   );
 });
