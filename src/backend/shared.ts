@@ -1,4 +1,4 @@
-import * as lke from '@linkurious/rest-client';
+import type * as lke from '@linkurious/rest-client';
 
 /*
  * parseLinkuriousAPI
@@ -13,7 +13,7 @@ export async function parseLinkuriousAPI<
   apiPromise: Promise<T>,
   transform?: (body: Exclude<T, lke.ErrorResponses<lke.LkErrorKey>>['body']) => E,
   errorHandler: (e: lke.Response<lke.LkError>) => E = (e) => {
-    throw e;
+    throw new Error('Linkurious API request failed', {cause: e});
   }
 ): Promise<Body extends E ? Body : E> {
   let result: Body extends E ? Body : E;

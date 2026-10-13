@@ -18,11 +18,9 @@ module.exports = {
     'eqeqeq': ['error'], // Requires === or !== in place of == or !=
     'curly': ['error'], // Requires curly braces when a block contains only one statement
     //'@typescript-eslint/no-explicit-any': ['error'], // Don't allow any usage of 'any'
-    '@typescript-eslint/no-empty-interface': ['off'], // Allows empty interfaces
+    '@typescript-eslint/no-empty-object-type': ['off'], // Allows empty interfaces
     '@typescript-eslint/ban-ts-comment': ['off'], // Allows ts-ignore to be used when needed
     'object-shorthand': ['error', 'never'], // Disallows shorthand object literal
-    '@typescript-eslint/ban-ts-ignore': ['off'], // Allows @ts-ignore
-    '@typescript-eslint/interface-name-prefix': ['off'], // Allows interfaces prefixed with I
     '@typescript-eslint/no-non-null-assertion': ['off'], // Allows non-null assertion
     '@typescript-eslint/no-empty-function': ['off'], // Allows empty functions
     '@typescript-eslint/restrict-plus-operands': ['off'], // Allows plus operator to be used between different types
@@ -34,9 +32,10 @@ module.exports = {
     '@typescript-eslint/no-unnecessary-type-assertion': ['off'], // eslint removes necessary assertions and breaks compilation
 
     // Downgraded to warnings
-    '@typescript-eslint/ban-types': ['warn'],
     '@typescript-eslint/restrict-template-expressions': ['warn'],
     '@typescript-eslint/unbound-method': ['warn'],
+    '@typescript-eslint/only-throw-error': ['warn'],
+    '@typescript-eslint/prefer-promise-reject-errors': ['warn'],
     'no-useless-escape': ['warn'],
     'no-prototype-builtins': ['warn'],
     'require-atomic-updates': ['warn'],

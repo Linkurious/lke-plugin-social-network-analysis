@@ -1,18 +1,18 @@
-import { PluginRouteOptions } from '@linkurious/rest-client';
+import type {PluginRouteOptions} from '@linkurious/rest-client';
 import bodyParser from 'body-parser';
 import type * as express from 'express';
 
-import { PluginConfig } from '../@types/plugin';
+import type {PluginConfig} from '../@types/plugin';
 
-import { PluginError } from './exceptions';
-import { loggerFormatter } from './shared';
+import {PluginError} from './exceptions';
+import {loggerFormatter} from './shared';
 
 /**
  * Validate the plugin configuration parameters and add eventual default values.
  * Terminate the plugin in case of errors.
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-function validateParameters(config: Partial<PluginConfig>): void { }
+function validateParameters(config: Partial<PluginConfig>): void {}
 
 export = function configureRoutes(options: PluginRouteOptions<PluginConfig>): void {
   console.log = loggerFormatter(console.log);
@@ -35,10 +35,10 @@ export = function configureRoutes(options: PluginRouteOptions<PluginConfig>): vo
     return (req, res, next) => {
       Promise.resolve(promiseFunction(req, res, next)).catch((e) => {
         if (e instanceof PluginError) {
-          res.status(e.getHttpResponseCode()).json({ error: e.name, message: e.message });
+          res.status(e.getHttpResponseCode()).json({error: e.name, message: e.message});
         }
         if (e instanceof Error) {
-          res.status(500).json({ error: e.name, message: e.message });
+          res.status(500).json({error: e.name, message: e.message});
         } else {
           res.status(500).json(JSON.stringify(e));
         }

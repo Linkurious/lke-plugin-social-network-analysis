@@ -6,7 +6,7 @@
  * Scientific Reports 9, 5233. https://doi.org/10.1038/s41598-019-41695-z
  */
 
-import { EdgeList, NodeId, NodeList } from '@linkurious/ogma-linkurious-parser';
+import type {EdgeList, NodeId, NodeList} from '@linkurious/ogma-linkurious-parser';
 import Alea from 'alea';
 
 export interface LeidenOptions {
@@ -35,14 +35,16 @@ interface InternalGraph {
 
 function buildInternalGraph(
   nodeCount: number,
-  edges: Array<{ source: number; target: number; weight?: number }>
+  edges: Array<{source: number; target: number; weight?: number}>
 ): InternalGraph {
   const degCount = new Int32Array(nodeCount);
   const degree = new Float64Array(nodeCount);
   let totalWeight = 0;
 
-  for (const { source, target, weight = 1 } of edges) {
-    if (source === target) continue;
+  for (const {source, target, weight = 1} of edges) {
+    if (source === target) {
+      continue;
+    }
     degCount[source]++;
     degCount[target]++;
     degree[source] += weight;
@@ -51,21 +53,32 @@ function buildInternalGraph(
   }
 
   const offsets = new Int32Array(nodeCount + 1);
-  for (let u = 0; u < nodeCount; u++) offsets[u + 1] = offsets[u] + degCount[u];
+  for (let u = 0; u < nodeCount; u++) {
+    offsets[u + 1] = offsets[u] + degCount[u];
+  }
 
   const neighbors = new Int32Array(offsets[nodeCount]);
   const weights = new Float64Array(offsets[nodeCount]);
   const cursor = offsets.slice(0, nodeCount); // write cursors, one per node
 
-  for (const { source, target, weight = 1 } of edges) {
-    if (source === target) continue;
+  for (const {source, target, weight = 1} of edges) {
+    if (source === target) {
+      continue;
+    }
     neighbors[cursor[source]] = target;
     weights[cursor[source]++] = weight;
     neighbors[cursor[target]] = source;
     weights[cursor[target]++] = weight;
   }
 
-  return { n: nodeCount, totalWeight, offsets, neighbors, weights, degree };
+  return {
+    n: nodeCount,
+    totalWeight: totalWeight,
+    offsets: offsets,
+    neighbors: neighbors,
+    weights: weights,
+    degree: degree
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -82,8 +95,7 @@ function modularityGain(
 ): number {
   const m2 = 2 * totalWeight;
   return (
-    edgesFromNodeToCommunity / totalWeight -
-    (resolution * nodeDegree * communityDegree) / (m2 * m2)
+    edgesFromNodeToCommunity / totalWeight - (resolution * nodeDegree * communityDegree) / (m2 * m2)
   );
 }
 
@@ -98,9 +110,9 @@ function localMovingPhase(
   resolution: number,
   rand: () => number
 ): boolean {
-  const { n, offsets, neighbors, weights, degree, totalWeight } = graph;
+  const {n, offsets, neighbors, weights, degree, totalWeight} = graph;
 
-  const order = Array.from({ length: n }, (_, i) => i);
+  const order = Array.from({length: n}, (_, i) => i);
   for (let i = n - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
@@ -132,7 +144,9 @@ function localMovingPhase(
     let bestCommunity = currentCommunity;
 
     for (const [c, edgesToC] of edgesToCommunity) {
-      if (c === currentCommunity) continue;
+      if (c === currentCommunity) {
+        continue;
+      }
       const gain = modularityGain(
         edgesToC,
         nodeDegree,
@@ -148,7 +162,9 @@ function localMovingPhase(
 
     communityOf[u] = bestCommunity;
     communityWeight[bestCommunity] += degree[u];
-    if (bestCommunity !== currentCommunity) moved = true;
+    if (bestCommunity !== currentCommunity) {
+      moved = true;
+    }
   }
   return moved;
 }
@@ -163,24 +179,32 @@ function refinementPhase(
   resolution: number,
   rand: () => number
 ): Int32Array {
-  const { n, offsets, neighbors, weights, degree, totalWeight } = graph;
+  const {n, offsets, neighbors, weights, degree, totalWeight} = graph;
   const refined = new Int32Array(n);
-  for (let i = 0; i < n; i++) refined[i] = i;
+  for (let i = 0; i < n; i++) {
+    refined[i] = i;
+  }
 
   const subCommWeight = new Float64Array(n);
-  for (let i = 0; i < n; i++) subCommWeight[i] = degree[i];
+  for (let i = 0; i < n; i++) {
+    subCommWeight[i] = degree[i];
+  }
 
   const communities = new Map<number, number[]>();
   for (let u = 0; u < n; u++) {
     const c = communityOf[u];
-    if (!communities.has(c)) communities.set(c, []);
+    if (!communities.has(c)) {
+      communities.set(c, []);
+    }
     communities.get(c)!.push(u);
   }
 
   const edgesToSub = new Map<number, number>();
 
   for (const [, members] of communities) {
-    if (members.length <= 1) continue;
+    if (members.length <= 1) {
+      continue;
+    }
     const memberSet = new Set(members);
 
     for (let i = members.length - 1; i > 0; i--) {
@@ -196,9 +220,13 @@ function refinementPhase(
       edgesToSub.clear();
       for (let j = offsets[u]; j < offsets[u + 1]; j++) {
         const v = neighbors[j];
-        if (!memberSet.has(v)) continue;
+        if (!memberSet.has(v)) {
+          continue;
+        }
         const s = refined[v];
-        if (s === currentSub) continue;
+        if (s === currentSub) {
+          continue;
+        }
         edgesToSub.set(s, (edgesToSub.get(s) ?? 0) + weights[j]);
       }
 
@@ -234,60 +262,69 @@ function refinementPhase(
 function aggregateGraph(
   graph: InternalGraph,
   partition: Int32Array
-): { coarse: InternalGraph; superNodeOf: Int32Array } {
-  const { n, offsets, neighbors, weights } = graph;
+): {coarse: InternalGraph; superNodeOf: Int32Array} {
+  const {n, offsets, neighbors, weights} = graph;
 
   const labelMap = new Map<number, number>();
   for (let u = 0; u < n; u++) {
-    if (!labelMap.has(partition[u])) labelMap.set(partition[u], labelMap.size);
+    if (!labelMap.has(partition[u])) {
+      labelMap.set(partition[u], labelMap.size);
+    }
   }
   const k = labelMap.size;
   const superNodeOf = new Int32Array(n);
-  for (let u = 0; u < n; u++) superNodeOf[u] = labelMap.get(partition[u])!;
+  for (let u = 0; u < n; u++) {
+    superNodeOf[u] = labelMap.get(partition[u])!;
+  }
 
   const edgeMap = new Map<string, number>();
   for (let u = 0; u < n; u++) {
     const su = superNodeOf[u];
     for (let j = offsets[u]; j < offsets[u + 1]; j++) {
       const v = neighbors[j];
-      if (u >= v) continue;
+      if (u >= v) {
+        continue;
+      }
       const sv = superNodeOf[v];
-      if (su === sv) continue;
+      if (su === sv) {
+        continue;
+      }
       const key = su < sv ? `${su},${sv}` : `${sv},${su}`;
       edgeMap.set(key, (edgeMap.get(key) ?? 0) + weights[j]);
     }
   }
 
-  const coarseEdges: Array<{ source: number; target: number; weight: number }> =
-    [];
+  const coarseEdges: Array<{source: number; target: number; weight: number}> = [];
   for (const [key, w] of edgeMap) {
     const [s, t] = key.split(',').map(Number);
-    coarseEdges.push({ source: s, target: t, weight: w });
+    coarseEdges.push({source: s, target: t, weight: w});
   }
 
-  return { coarse: buildInternalGraph(k, coarseEdges), superNodeOf };
+  return {coarse: buildInternalGraph(k, coarseEdges), superNodeOf: superNodeOf};
 }
 
 // ---------------------------------------------------------------------------
 // One full Leiden pass (phases 1–3 repeated until stable)
 // ---------------------------------------------------------------------------
-function runLeiden(
-  graph: InternalGraph,
-  resolution: number,
-  rand: () => number
-): Int32Array {
-  const { n } = graph;
+function runLeiden(graph: InternalGraph, resolution: number, rand: () => number): Int32Array {
+  const {n} = graph;
 
   // Initial partition: each node in its own community
   let communityOf = new Int32Array(n);
-  for (let i = 0; i < n; i++) communityOf[i] = i;
+  for (let i = 0; i < n; i++) {
+    communityOf[i] = i;
+  }
 
   const communityWeight = new Float64Array(n);
-  for (let i = 0; i < n; i++) communityWeight[i] = graph.degree[i];
+  for (let i = 0; i < n; i++) {
+    communityWeight[i] = graph.degree[i];
+  }
 
   // Mapping from current-graph node index back to original node indices
   let nodeMap: Int32Array = new Int32Array(n);
-  for (let i = 0; i < n; i++) nodeMap[i] = i;
+  for (let i = 0; i < n; i++) {
+    nodeMap[i] = i;
+  }
 
   let currentGraph = graph;
   const finalPartition = communityOf.slice();
@@ -296,13 +333,7 @@ function runLeiden(
     // Phase 1
     let changed = false;
     do {
-      changed = localMovingPhase(
-        currentGraph,
-        communityOf,
-        communityWeight,
-        resolution,
-        rand
-      );
+      changed = localMovingPhase(currentGraph, communityOf, communityWeight, resolution, rand);
     } while (changed);
 
     // Propagate communityOf back to the original nodes via nodeMap
@@ -312,18 +343,15 @@ function runLeiden(
 
     // Check if all nodes are already in distinct communities (fully converged)
     const communitySet = new Set(Array.from(communityOf));
-    if (communitySet.size === currentGraph.n) break;
+    if (communitySet.size === currentGraph.n) {
+      break;
+    }
 
     // Phase 2
-    const refined = refinementPhase(
-      currentGraph,
-      communityOf,
-      resolution,
-      rand
-    );
+    const refined = refinementPhase(currentGraph, communityOf, resolution, rand);
 
     // Phase 3
-    const { coarse, superNodeOf } = aggregateGraph(currentGraph, refined);
+    const {coarse, superNodeOf} = aggregateGraph(currentGraph, refined);
 
     // Build new nodeMap: coarse node → original node (representative)
     const newNodeMap = new Int32Array(coarse.n);
@@ -341,7 +369,9 @@ function runLeiden(
     const remapCoarse = new Map<number, number>();
     for (let i = 0; i < coarse.n; i++) {
       const c = newCommunityOf[i];
-      if (!remapCoarse.has(c)) remapCoarse.set(c, remapCoarse.size);
+      if (!remapCoarse.has(c)) {
+        remapCoarse.set(c, remapCoarse.size);
+      }
       newCommunityOf[i] = remapCoarse.get(c)!;
     }
 
@@ -355,14 +385,18 @@ function runLeiden(
     Object.assign(communityWeight, newCommunityWeight);
     nodeMap = newNodeMap;
 
-    if (coarse.n === 1) break;
+    if (coarse.n === 1) {
+      break;
+    }
   }
 
   // Normalise labels to 0..k-1
   const labelRemap = new Map<number, number>();
   for (let i = 0; i < n; i++) {
     const c = finalPartition[i];
-    if (!labelRemap.has(c)) labelRemap.set(c, labelRemap.size);
+    if (!labelRemap.has(c)) {
+      labelRemap.set(c, labelRemap.size);
+    }
     finalPartition[i] = labelRemap.get(c)!;
   }
 
@@ -372,11 +406,8 @@ function runLeiden(
 // ---------------------------------------------------------------------------
 // Compute modularity Q of a partition
 // ---------------------------------------------------------------------------
-function computeModularity(
-  graph: InternalGraph,
-  partition: Int32Array
-): number {
-  const { n, offsets, neighbors, weights, degree, totalWeight } = graph;
+function computeModularity(graph: InternalGraph, partition: Int32Array): number {
+  const {n, offsets, neighbors, weights, degree, totalWeight} = graph;
   let Q = 0;
   for (let u = 0; u < n; u++) {
     for (let j = offsets[u]; j < offsets[u + 1]; j++) {
@@ -410,11 +441,11 @@ export function leiden(
   edges: EdgeList,
   options: LeidenOptions = {}
 ): LeidenResult {
-  const { resolution = 1, nIterations = 10, seed = 42 } = options;
+  const {resolution = 1, nIterations = 10, seed = 42} = options;
 
   const idToIndex = new Map<NodeId, number>();
   nodes.forEach((n, i) => idToIndex.set(n.getId(), i));
-  const edgeInput = edges.toArray().map(e => ({
+  const edgeInput = edges.toArray().map((e) => ({
     source: idToIndex.get(e.getSource().getId())!,
     target: idToIndex.get(e.getTarget().getId())!
   }));
@@ -439,5 +470,5 @@ export function leiden(
   nodes.getId().forEach((id, i) => communities.set(id, bestPartition![i]));
   const communityCount = new Set(communities.values()).size;
 
-  return { communities, communityCount, modularity: bestModularity };
+  return {communities: communities, communityCount: communityCount, modularity: bestModularity};
 }

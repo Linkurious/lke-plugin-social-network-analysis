@@ -2,15 +2,7 @@
  * make XMLHttpRequest
  */
 export type HttpVerb =
-  | 'GET'
-  | 'POST'
-  | 'DELETE'
-  | 'PUT'
-  | 'PATCH'
-  | 'CONNECT'
-  | 'HEAD'
-  | 'OPTIONS'
-  | 'TRACE';
+  'GET' | 'POST' | 'DELETE' | 'PUT' | 'PATCH' | 'CONNECT' | 'HEAD' | 'OPTIONS' | 'TRACE';
 
 export function makeRequest(
   verb: HttpVerb = 'GET',
@@ -29,14 +21,16 @@ export function makeRequest(
         // If successful
         resolve(xmlHttp);
       } else {
-        const resp = xmlHttp.response as string | { body: { error: unknown } };
+        const resp = xmlHttp.response as string | {body: {error: unknown}};
         const message = typeof resp === 'string' ? resp : resp.body.error;
         // If failed
-        reject({
-          status: xmlHttp.status,
-          statusText: xmlHttp.statusText,
-          body: message
-        });
+        reject(
+          Object.assign(new Error(String(message)), {
+            status: xmlHttp.status,
+            statusText: xmlHttp.statusText,
+            body: message
+          })
+        );
       }
     };
     xmlHttp.open(verb, url);
@@ -57,16 +51,16 @@ export function deferredRun(func: () => void, ms?: number): Promise<void> {
 /**
  * Try to get the main Linkurious window (parent or opener) and throw an error if it cannot be accessed.
  */
-function getMainLke(): { window: Window; viaModal: boolean } {
+function getMainLke(): {window: Window; viaModal: boolean} {
   if (!('window' in globalThis)) {
     throw new Error('FrontendAPI methods can only be called in a browser environment.');
   }
   try {
     if (window.parent && 'LKE' in window.parent) {
-      return { window: window.parent, viaModal: true };
+      return {window: window.parent, viaModal: true};
     }
     if (window.opener && 'LKE' in window.opener) {
-      return { window: window.opener as Window, viaModal: false };
+      return {window: window.opener as Window, viaModal: false};
     }
   } catch {
     // ignore potential cross-origin errors when trying to access parent or opener
@@ -78,8 +72,18 @@ function getMainLke(): { window: Window; viaModal: boolean } {
  * Deeply clone the given value, ensuring that arrays and objects are created in the context of the main Linkurious window.
  */
 export function P<T>(v: T): T {
-  return Array.isArray(v) ? (getMainLke().window as unknown as { Array: typeof Array }).Array.from(v, P) as T
-    : v && v.constructor?.name === 'Object'
-      ? Object.entries(v).reduce((o, [k, x]) => ((o[k] = P(x)), o), (getMainLke().window as unknown as { Object: typeof Object }).Object())
-      : v;
+  if (Array.isArray(v)) {
+    return (getMainLke().window as unknown as {Array: typeof Array}).Array.from(v, P) as T;
+  }
+
+  if (v && v.constructor?.name === 'Object') {
+    const MainObject = (getMainLke().window as unknown as {Object: ObjectConstructor}).Object;
+    const clone = new MainObject() as Record<string, unknown>;
+    for (const [key, value] of Object.entries(v as Record<string, unknown>)) {
+      clone[key] = P(value);
+    }
+    return clone as T;
+  }
+
+  return v;
 }

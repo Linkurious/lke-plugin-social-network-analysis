@@ -1,4 +1,4 @@
-import { NodeId, NodeList } from '@linkurious/ogma-linkurious-parser';
+import type {NodeId, NodeList} from '@linkurious/ogma-linkurious-parser';
 
 // code is adapted from https://github.com/anvaka/ngraph.pagerank/ MIT License
 
@@ -12,7 +12,7 @@ interface NodeData {
 }
 
 const nodeData = (initialRank: number, id: NodeId): NodeData => ({
-  id,
+  id: id,
   rank: initialRank,
   prevRank: initialRank,
   indegree: 0,
@@ -44,8 +44,9 @@ export function pagerank({
     for (let j = 0; j < nodesCount; j++) {
       node = nodesData[j];
       currentRank = 0;
-      if (node.indegree === 0) node.rank = 0;
-      else {
+      if (node.indegree === 0) {
+        node.rank = 0;
+      } else {
         const neighbors = node.neighbors;
         for (let i = 0; i < neighbors.length; i++) {
           currentRank += neighbors[i].prevRank / neighbors[i].outdegree;
@@ -73,7 +74,7 @@ export function pagerank({
     idToRank.set(node.id, node.prevRank);
   }
 
-  return nodes.map(node => {
+  return nodes.map((node) => {
     const id = node.getId();
     return idToRank.get(id)!;
   });
@@ -89,19 +90,20 @@ function initializeNodes(nodes: NodeList) {
     return nodeData(initialRank, id);
   });
 
-  nodes.forEach(node => {
+  nodes.forEach((node) => {
     const id = node.getId();
     const data = nodesData[idToNumber.get(id)!];
     let inDegree = 0;
     let outDegree = 0;
     const neighbors = data.neighbors;
 
-    node.getAdjacentEdges().forEach(edge => {
+    node.getAdjacentEdges().forEach((edge) => {
       const source = edge.getSource();
       const target = edge.getTarget();
 
-      if (source === node) outDegree += 1;
-      else if (target === node) {
+      if (source === node) {
+        outDegree += 1;
+      } else if (target === node) {
         inDegree += 1;
         neighbors.push(nodesData[idToNumber.get(source.getId())!]);
       }
