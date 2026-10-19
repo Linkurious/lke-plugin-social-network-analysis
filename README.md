@@ -36,7 +36,9 @@ N/A
 
 ## Limitations
 
-N/A
+* The computed results will not be persisted in the visualization.
+* To define grouping rules based on the communityId, it's required to manually change the schema to add the `sna:communityId` property on all the types.
+* The image export will not take into account the automatically created styles.
 
 ## Licensing
 
