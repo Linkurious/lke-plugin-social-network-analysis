@@ -11,7 +11,7 @@
     "url": "https://github.com/Linkurious/solutions-engineers/tree/lke-plugin-social-network-analysis"
   },
   "engines": {
-    "node": "24.21.0"
+    "node": "26.13.1"
   },
   "author": "Linkurious",
   "scripts": {
@@ -54,7 +54,7 @@
     "@linkurious/ogma-styles": "0.1.0",
     "@linkurious/rest-client": "4.3.13",
     "@types/express": "5.0.6",
-    "@types/node": "24.19.0",
+    "@types/node": "26.6.6",
     "@typescript-eslint/eslint-plugin": "8.70.0",
     "acorn": "8.8.1",
     "alea": "1.0.1",
