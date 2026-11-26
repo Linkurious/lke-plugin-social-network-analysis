@@ -6,6 +6,14 @@ yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
 
+**/.idea
+.idea
+
+*.lke
+
+# our own files
+**.lke
+
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
@@ -24,6 +32,9 @@ coverage
 
 # nyc test coverage
 .nyc_output
+
+reports
+.npmrc
 
 # Grunt intermediate storage (https://gruntjs.com/creating-plugins#storing-task-files)
 .grunt
@@ -104,7 +115,26 @@ dist
 .tern-port
 
 # Mac OS
-.DS_store
+.DS_Store
+
+# Idea
+.idea/inspectionProfiles/Project_Default.xml
+.idea/lke-plugin-config-migration.iml
+.idea/vcs.xml
+.idea/modules.xml
+.idea/misc.xml
 
 # VS Code
 .vscode
+
+# LKE Plugins
+*.lke
+*.cookie
+.npmrc
+/backend
+/debug
+/frontend
+/public/bundles
+
+*.private.*
+builds/

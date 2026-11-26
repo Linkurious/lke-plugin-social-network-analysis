@@ -1,0 +1,5 @@
+backend/**
+frontend/**
+public/bundles/**
+node_modules/**
+src/@types/ogma.d.ts

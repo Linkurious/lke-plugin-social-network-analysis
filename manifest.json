@@ -1,0 +1,10 @@
+{
+  "name": "social-network-analysis",
+  "version": "0.0.3",
+  "pluginApiVersion": "1.0.0",
+  "publicRoute": "public",
+  "singlePageAppIndex": "index.html",
+  "backendFiles": [
+    "backend/routes.js"
+  ]
+}

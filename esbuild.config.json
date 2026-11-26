@@ -1,0 +1,16 @@
+{
+  "entry": "./src/frontend/index.ts",
+  "platform": "browser",
+  "target": "es6",
+  "bundle": true,
+  "outfile": "./public/bundles/index.js",
+  "sourcemap": true,
+  "loader": {
+    ".woff": "file",
+    ".woff2": "file",
+    ".ttf": "file",
+    ".eot": "file",
+    ".svg": "file",
+    ".png": "file"
+  }
+}
