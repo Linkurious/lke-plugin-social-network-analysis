@@ -34,9 +34,9 @@
     "postdeploy": "npm run deploy:restart-plugins",
     "build-deploy": "npm run build && npm run deploy",
     "manual-upload": "gh release create \"v$(cat .version)\" $(npm run --silent artifact-name)",
-    "bump:patch": "bump2version patch && npm version --no-git-tag-version patch",
-    "bump:minor": "bump2version minor && npm version --no-git-tag-version minor",
-    "bump:major": "bump2version major && npm version --no-git-tag-version major"
+    "bump:patch": "bump2version patch && npm install --package-lock-only --ignore-scripts",
+    "bump:minor": "bump2version minor && npm install --package-lock-only --ignore-scripts",
+    "bump:major": "bump2version major && npm install --package-lock-only --ignore-scripts"
   },
   "license": "Apache 2",
   "files": [
