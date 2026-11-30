@@ -1,7 +1,7 @@
 <!-- omit in toc -->
 # Social Network Analysis
 
-This not official plugin allows to perform Social Network Analysis on the active visualization to identify relevant nodes or communities.
+This official plugin, maintained by the Linkurious team, runs social network analysis algorithms on the active visualization to identify relevant nodes or communities.
 
 ![Home Page](doc-assets/home-page.png)
 
