@@ -50,7 +50,7 @@
     "body-parser": "2.3.0"
   },
   "devDependencies": {
-    "@linkurious/ogma-linkurious-parser": "4.3.13",
+    "@linkurious/ogma-linkurious-parser": "4.3.16",
     "@linkurious/ogma-styles": "0.1.0",
     "@linkurious/rest-client": "4.3.13",
     "@types/express": "5.0.6",
