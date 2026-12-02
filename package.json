@@ -47,7 +47,7 @@
   ],
   "bundledDependencies": true,
   "dependencies": {
-    "body-parser": "2.3.0"
+    "body-parser": "2.4.0"
   },
   "devDependencies": {
     "@linkurious/ogma-linkurious-parser": "4.3.13",
