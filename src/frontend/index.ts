@@ -45,6 +45,7 @@ async function init(urlParams: URLSearchParams) {
   }
 
   async function refreshCentralityStyles() {
+    // Destroy existing rules to allow new computation
     await destroyRule('communityRule');
     await destroyRule('centralityRule');
 
@@ -77,6 +78,7 @@ async function init(urlParams: URLSearchParams) {
   }
 
   async function refreshCommunityStyles() {
+    // Destroy existing rules to allow new computation
     await destroyRule('centralityRule');
     await destroyRule('communityRule');
 
