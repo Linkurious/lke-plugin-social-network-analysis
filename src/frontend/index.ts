@@ -1,13 +1,13 @@
-import { categorical16 } from '@linkurious/ogma-styles/colors';
-import { RestClient, type LkEdgeData, type LkNodeData } from '@linkurious/rest-client';
+import {categorical16} from '@linkurious/ogma-styles/colors';
+import {RestClient, type LkEdgeData, type LkNodeData} from '@linkurious/rest-client';
 
-import type { Ogma, StyleRule } from '../@types/ogma';
+import type {Ogma, StyleRule} from '../@types/ogma';
 
-import { closeness } from './algo/closeness';
-import { leiden } from './algo/leiden';
-import { pagerank } from './algo/pagerangk';
+import {closeness} from './algo/closeness';
+import {leiden} from './algo/leiden';
+import {pagerank} from './algo/pagerangk';
 import * as helper from './helper';
-import { P } from './utils';
+import {P} from './utils';
 helper.expose({helper: helper});
 
 const centralityProp = 'properties.sna:centrality';
@@ -29,15 +29,6 @@ async function init(urlParams: URLSearchParams) {
 
   if (!ogma) {
     throw new Error('Ogma instance not found');
-  }
-
-  function getRule(ruleType: keyof NonNullable<SocialNetworkAnalysisMetaData['sna']>) {
-    const sna = ogma.sna;
-    const rule = sna?.[ruleType];
-    if (sna && rule && ogma.styles.getRuleList().includes(rule)) {
-      return rule;
-    }
-    return undefined;
   }
 
   async function destroyRule(ruleType: keyof NonNullable<SocialNetworkAnalysisMetaData['sna']>) {
