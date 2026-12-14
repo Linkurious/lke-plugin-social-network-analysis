@@ -31,15 +31,6 @@ async function init(urlParams: URLSearchParams) {
     throw new Error('Ogma instance not found');
   }
 
-  function getRule(ruleType: keyof NonNullable<SocialNetworkAnalysisMetaData['sna']>) {
-    const sna = ogma.sna;
-    const rule = sna?.[ruleType];
-    if (sna && rule && ogma.styles.getRuleList().includes(rule)) {
-      return rule;
-    }
-    return undefined;
-  }
-
   async function destroyRule(ruleType: keyof NonNullable<SocialNetworkAnalysisMetaData['sna']>) {
     const sna = ogma.sna;
     const rule = sna?.[ruleType];
@@ -54,32 +45,29 @@ async function init(urlParams: URLSearchParams) {
   }
 
   async function refreshCentralityStyles() {
+    // Destroy existing rules to allow new computation
     await destroyRule('communityRule');
+    await destroyRule('centralityRule');
 
-    const centralityRule = getRule('centralityRule');
-    if (centralityRule) {
-      await centralityRule.refresh();
-    } else {
-      const nodes = ogma.getNodes();
-      const values = nodes.getData(centralityProp) as number[];
+    const nodes = ogma.getNodes();
+    const values = nodes.getData(centralityProp) as number[];
 
-      ogma.sna = {
-        centralityRule: ogma.styles.addRule(
-          P({
-            nodeAttributes: {
-              radius: function (node) {
-                return node?.getData(centralityProp) as number | undefined;
-              },
-              color: ogma.rules.slices({
-                field: centralityProp,
-                values: ['#0e379d', '#1e5fbd', '#3a86ff', '#ffbe0b', '#fb5607', '#ff006e'],
-                stops: {min: Math.min(...values), max: Math.max(...values)}
-              })
-            }
-          })
-        )
-      };
-    }
+    ogma.sna = {
+      centralityRule: ogma.styles.addRule(
+        P({
+          nodeAttributes: {
+            radius: function (node) {
+              return node?.getData(centralityProp) as number | undefined;
+            },
+            color: ogma.rules.slices({
+              field: centralityProp,
+              values: ['#0e379d', '#1e5fbd', '#3a86ff', '#ffbe0b', '#fb5607', '#ff006e'],
+              stops: {min: Math.min(...values), max: Math.max(...values)}
+            })
+          }
+        })
+      )
+    };
 
     await ogma.layouts.force({
       edgeStrength: 0,
@@ -90,38 +78,35 @@ async function init(urlParams: URLSearchParams) {
   }
 
   async function refreshCommunityStyles() {
+    // Destroy existing rules to allow new computation
     await destroyRule('centralityRule');
+    await destroyRule('communityRule');
 
-    const communityRule = getRule('communityRule');
-    if (communityRule) {
-      await communityRule.refresh();
-    } else {
-      ogma.sna = {
-        communityRule: ogma.styles.addRule(
-          P({
-            nodeAttributes: {
-              radius: 10,
-              color: (n) => {
-                const cid = n.getData(communityProp) as number | undefined;
-                if (cid === undefined) {
-                  return undefined;
-                }
-                return categorical16[cid % categorical16.length];
+    ogma.sna = {
+      communityRule: ogma.styles.addRule(
+        P({
+          nodeAttributes: {
+            radius: 10,
+            color: (n) => {
+              const cid = n.getData(communityProp) as number | undefined;
+              if (cid === undefined) {
+                return undefined;
               }
-            },
-            edgeAttributes: {
-              color: (e) => {
-                const cid = e.getSource().getData(communityProp) as number | undefined;
-                if (cid === undefined) {
-                  return undefined;
-                }
-                return categorical16[cid % categorical16.length];
-              }
+              return categorical16[cid % categorical16.length];
             }
-          })
-        )
-      };
-    }
+          },
+          edgeAttributes: {
+            color: (e) => {
+              const cid = e.getSource().getData(communityProp) as number | undefined;
+              if (cid === undefined) {
+                return undefined;
+              }
+              return categorical16[cid % categorical16.length];
+            }
+          }
+        })
+      )
+    };
 
     await ogma.layouts.force({
       edgeStrength: 0,
